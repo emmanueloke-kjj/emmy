@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up</title>
+  <style>
+    body {
+      background-color: #001f3f;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .signup-box {
+      background-color: #003366;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #000;
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: gold;
+      color: black;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .hidden {
+      display: none;
+    }
+    #codeDisplay {
+      background: #004d99;
+      color: #00ff00;
+      font-weight: bold;
+      padding: 10px;
+      text-align: center;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+    #welcomeMessage {
+      background: #00cc66;
+      color: black;
+      text-align: center;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-box">
+    <div id="codeDisplay" class="hidden"></div>
+    <h2>Sign Up</h2>
+
+    <input type="text" id="fullname" placeholder="Full Name" required />
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="email" id="email" placeholder="Email Address" required />
+    <input type="tel" id="phone" placeholder="Phone Number" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <input type="number" id="age" placeholder="Age" required />
+    <input type="text" id="country" placeholder="Country" required />
+    <select id="gender">
+      <option value="">Select Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+    <textarea id="bio" rows="3" placeholder="Tell us about yourself"></textarea>
+    <input type="text" id="favColor" placeholder="Favorite Color" required />
+
+    <button onclick="sendConfirmationCode()">Sign Up</button>
+
+    <div id="codeSection" class="hidden">
+      <input type="text" id="codeInput" placeholder="Enter 4-digit Code" />
+      <button onclick="verifyConfirmation()">Verify Code</button>
+    </div>
+
+    <div id="welcomeMessage">Welcome to world best web!</div>
+  </div>
+
+  <script>
+    let confirmationCode = "";
+
+    function sendConfirmationCode() {
+      const fields = [
+        "fullname", "username", "email", "phone", "password", "age",
+        "country", "gender", "bio", "favColor"
+      ];
+
+      for (const id of fields) {
+        const value = document.getElementById(id).value;
+        if (!value) {
+          alert("Please fill in all fields.");
+          return;
+        }
+      }
+
+      confirmationCode = Math.floor(1000 + Math.random() * 9000).toString();
+
+      document.getElementById("codeDisplay").innerText = "Your code: " + confirmationCode;
+      document.getElementById("codeDisplay").classList.remove("hidden");
+      document.getElementById("codeSection").classList.remove("hidden");
+    }
+
+    function verifyConfirmation() {
+      const input = document.getElementById("codeInput").value;
+      if (input === confirmationCode) {
+        document.getElementById("welcomeMessage").style.display = "block";
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 3000);
+      } else {
+        alert("Incorrect code, please try again.");
+      }
+    }
+  </script>
+</body>
+</html>

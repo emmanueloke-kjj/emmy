@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login-box {
+      background: #1c1c1c;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #000;
+      width: 300px;
+      position: relative;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: gold;
+      color: #000;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .hidden {
+      display: none;
+    }
+    #codeDisplay {
+      background-color: #222;
+      color: #00ff00;
+      padding: 8px;
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 10px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div id="codeDisplay" class="hidden"></div>
+
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="email" id="gmail" placeholder="Gmail" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button onclick="sendCode()">Send Code</button>
+
+    <div id="code-section" class="hidden">
+      <input type="text" id="codeInput" placeholder="Enter 4-digit Code" />
+      <button onclick="verifyCode()">Verify Code</button>
+    </div>
+  </div>
+
+  <script>
+    let generatedCode = "";
+
+    function sendCode() {
+      const gmail = document.getElementById("gmail").value;
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      if (!username || !gmail || !password) {
+        alert("Please fill in all fields");
+        return;
+      }
+
+      generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+
+      const codeDisplay = document.getElementById("codeDisplay");
+      codeDisplay.innerText = "Your code: " + generatedCode;
+      codeDisplay.classList.remove("hidden");
+
+      document.getElementById("code-section").classList.remove("hidden");
+    }
+
+    function verifyCode() {
+      const inputCode = document.getElementById("codeInput").value;
+      const username = document.getElementById("username").value;
+
+      if (inputCode === generatedCode) {
+        alert("✅ Welcome back " + username + "!");
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 2000);
+      } else {
+        alert("❌ Incorrect code. Try again.");
+      }
+    }
+  </script>
+</body>
+</html>

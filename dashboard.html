@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+    }
+    .dashboard {
+      display: flex;
+      height: 100vh;
+    }
+    .sidebar {
+      width: 200px;
+      background-color: #000;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+    }
+    .sidebar button {
+      background: none;
+      border: none;
+      color: white;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sidebar button:hover {
+      background-color: #444;
+    }
+    .main {
+      flex-grow: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    #trendVideos video {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .download-button {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 6px 12px;
+      background-color: #007bff;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="sidebar">
+      <button onclick="showSection('home')">Home</button>
+      <button onclick="showSection('profileSection')">Profile</button>
+      <button onclick="showSection('trendVideos')">Trend Videos</button>
+      <button onclick="showSection('games')">Games</button>
+      <button onclick="showSection('searchMovies')">Search Movies</button>
+    </div>
+
+    <div id="dashboardSaveMessage" style="display:none; background: #d4edda; color: #155724; padding: 10px; text-align: center; font-weight: bold;"></div>
+
+    <div class="main">
+      <div id="home">
+        <h2>Welcome to Your Dashboard</h2>
+        <p>This is your homepage.</p>
+      </div>
+
+      <div id="profileSection" style="display:none;">
+        <h2>Edit Profile</h2>
+        <label>Profile Picture URL:</label>
+        <input type="text" id="profilePicInput" placeholder="Enter profile image URL"><br><br>
+        <label>Cover Photo URL:</label>
+        <input type="text" id="coverPhotoInput" placeholder="Enter cover image URL"><br><br>
+        <label>Nickname:</label>
+        <input type="text" id="nicknameInput" placeholder="Enter nickname"><br><br>
+        <label>Description:</label>
+        <textarea id="descriptionInput" placeholder="Write about yourself..."></textarea><br><br>
+        <button onclick="saveProfile()">Save Changes</button>
+        <div id="userProfile"></div>
+      </div>
+
+      <div id="trendVideos" style="display:none;">
+        <h2>Trending Videos</h2>
+        <video controls src="https://www.w3schools.com/html/mov_bbb.mp4"></video>
+        <a class="download-button" href="https://www.w3schools.com/html/mov_bbb.mp4" download>Download</a>
+        <video controls src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4"></video>
+        <a class="download-button" href="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" download>Download</a>
+      </div>
+
+      <div id="games" style="display:none;">
+        <h2>Games</h2>
+        <iframe src="https://ubg77.github.io/edit/subway-surfers/" width="100%" height="500px" frameborder="0"></iframe>
+        <br><br>
+        <a class="download-button" href="https://www.pubgmobile.com/en-US/home.shtml" target="_blank">Play PUBG</a>
+        <a class="download-button" href="https://www.callofduty.com/playnow" target="_blank">Play COD</a>
+      </div>
+
+      <div id="searchMovies" style="display:none;">
+        <h2>Search Movies (YouTube)</h2>
+        <input type="text" id="youtubeSearch" placeholder="Search YouTube videos..." oninput="searchYouTube()" style="width: 100%; padding: 8px; margin-bottom: 10px;">
+        <div id="youtubeResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA3s_HCLrwl4ApUKLV_GDQ-FdPrUID3YAw",
+      authDomain: "word-best-auth.firebaseapp.com",
+      projectId: "word-best-auth",
+      storageBucket: "word-best-auth.appspot.com",
+      messagingSenderId: "903937920283",
+      appId: "1:903937920283:web:fb6f01484eeb7c9b05bdc0",
+      databaseURL: "https://word-best-auth-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    function showSection(sectionId) {
+      const sections = ['home', 'profileSection', 'trendVideos', 'games', 'searchMovies'];
+      sections.forEach(id => {
+        document.getElementById(id).style.display = (id === sectionId) ? 'block' : 'none';
+      });
+    }
+
+    function saveProfile() {
+      const user = auth.currentUser;
+      if (!user) return;
+      const uid = user.uid;
+      const profilePic = document.getElementById("profilePicInput").value;
+      const coverPhoto = document.getElementById("coverPhotoInput").value;
+      const nickname = document.getElementById("nicknameInput").value;
+      const description = document.getElementById("descriptionInput").value;
+
+      firebase.database().ref('users/' + uid).set({
+        profilePic,
+        coverPhoto,
+        nickname,
+        description
+      }).then(() => {
+        document.getElementById("dashboardSaveMessage").innerText = "✅ Your profile has been saved!";
+        document.getElementById("dashboardSaveMessage").style.display = "block";
+        displayProfile(uid);
+        showSection('home');
+        setTimeout(() => {
+          document.getElementById("dashboardSaveMessage").style.display = "none";
+        }, 3000);
+      });
+    }
+
+    function displayProfile(uid) {
+      firebase.database().ref('users/' + uid).once('value').then(snapshot => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          document.getElementById("userProfile").innerHTML = `
+            <div style="background-image: url('${data.coverPhoto}'); background-size: cover; height: 150px;"></div>
+            <img src="${data.profilePic}" style="width: 100px; height: 100px; border-radius: 50%; margin-top: -50px;">
+            <h3>${data.nickname}</h3>
+            <p>${data.description}</p>
+          `;
+        }
+      });
+    }
+
+    function searchYouTube() {
+      const query = document.getElementById("youtubeSearch").value;
+      const apiKey = "AIzaSyA3s_HCLrwl4ApUKLV_GDQ-FdPrUID3YAw";
+      const resultsContainer = document.getElementById("youtubeResults");
+
+      if (query.trim() === "") {
+        resultsContainer.innerHTML = "";
+        return;
+      }
+
+      fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&key=${apiKey}&maxResults=5`)
+        .then(res => res.json())
+        .then(data => {
+          resultsContainer.innerHTML = data.items.map(item => `
+            <div style="margin-bottom: 20px;">
+              <h4>${item.snippet.title}</h4>
+              <iframe width="100%" height="315" src="https://www.youtube.com/embed/${item.id.videoId}" frameborder="0" allowfullscreen></iframe>
+            </div>
+          `).join('');
+        })
+        .catch(err => {
+          console.error("YouTube API error:", err);
+          resultsContainer.innerHTML = "<p style='color:red;'>Failed to fetch videos</p>";
+        });
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        displayProfile(user.uid);
+      }
+    });
+  </script>
+</body>
+</html>
